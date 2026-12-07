@@ -5,6 +5,8 @@
 [![Apache-2.0 declarations](https://img.shields.io/badge/derived_contract_declarations-Apache--2.0-blue)](LICENSE-APACHE)
 
 Soroban smart contracts for the **VELTRIXAE** constant-product AMM on Stellar.
+Open the [VELTRIXAE Stellar Testnet app](https://veltrixae.com) or check [live readiness](https://veltrixae.com/api/aggregator/readiness).
+
 
 ## What VELTRIXAE adds beyond Soroswap
 
