@@ -14,4 +14,4 @@ cargo audit --file tools/spec-tool/Cargo.lock
 cargo tree --locked -i crypto-bigint
 ```
 
-Treat a failed audit as an outstanding release finding. Keep generated metadata and bindings in sync with the actual build when reviewing an SDK upgrade.
+Treat a failed audit as an outstanding release finding. Review the forwarder ABI and WASM when updating the SDK.

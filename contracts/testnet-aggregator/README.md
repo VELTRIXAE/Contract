@@ -4,11 +4,10 @@ This VELTRIXAE contract forwards one route through the immutable router set in
 its constructor. The backend finds the route. The router handles pricing and
 reserve updates. Both exact-input and exact-output calls require authorization
 from the account paying for the swap and receiving its proceeds. The contract
-accepts a single Soroswap route of up to three hops and holds no funds.
+accepts a single route of up to three hops and holds no funds.
 
-The implementation uses the public router and aggregator interfaces. It is
-separate from the upstream multi-adapter implementation and has no administrator,
-upgrade entry point, or pause control. Deploy and verify it on Testnet only.
+The forwarder requires a compatible router and has no administrator, upgrade
+entry point, or pause control. Deploy and verify it on Testnet only.
 
 ```sh
 cargo test --locked -p veltrixae-testnet-aggregator
