@@ -84,7 +84,7 @@ failing test). We aim to acknowledge reports within 72 hours.
 
 ## Maintainer verification (2026-11-04)
 
-See [baseline review](docs/review/BASELINE_AUDIT.md) and
+See [baseline review](docs/internal/review/BASELINE_AUDIT.md) and
 [Testnet evidence](docs/TESTNET_VERIFICATION.md). This remains an internal
 review; no independent audit or verified project deployment is implied.
 Public RPC network identity was checked, but no contract IDs/receipts were
@@ -125,10 +125,10 @@ added. CI deliberately remains failing until this is resolved. The generator
 lockfile passes; npm reports zero vulnerabilities for all three bindings.
 `derivative` and `paste` also produce unmaintained dependency warnings.
 See [dependency investigation](docs/DEPENDENCY_SECURITY.md) and final
-[verification results](docs/review/VERIFICATION_RESULTS.md).
+[verification results](docs/internal/review/VERIFICATION_RESULTS.md).
 
 Full advisory investigation: [DEPENDENCY_SECURITY.md](docs/DEPENDENCY_SECURITY.md).
 Licensing evidence: [LICENSING_REVIEW.md](docs/LICENSING_REVIEW.md).
 
-See [PR #9 remediation review](docs/review/PR9_REMEDIATION.md) for the exact-output
+See [PR #9 remediation review](docs/internal/review/PR9_REMEDIATION.md) for the exact-output
 rounding counterexample, preserved constructor authorization and final CI results.

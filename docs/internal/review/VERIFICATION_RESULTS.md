@@ -80,7 +80,7 @@ cargo build --locked --target wasm32v1-none --release --target-dir /tmp/veltrixa
 for artifact in target/wasm32v1-none/release/veltrixae_*.wasm; do
   cmp "$artifact" "/tmp/veltrixae-funding-repro/wasm32v1-none/release/$(basename "$artifact")" || exit 1
 done
-sha256sum --check docs/review/evidence/wasm.sha256
+sha256sum --check docs/internal/review/evidence/wasm.sha256
 ```
 
 Observed: factory, pair, router and test-token artifacts all matched exactly.
@@ -96,6 +96,6 @@ patched >=0.7.6 does not satisfy the current elliptic-curve 0.5 requirement.
 No safe lockfile-only fix was found. The normal WASM graph excludes the crate,
 but that does not turn the repository audit green. The gate remains enabled.
 Warnings: derivative/RUSTSEC-2024-0388, paste/RUSTSEC-2024-0436 (unmaintained).
-See [dependency investigation](../DEPENDENCY_SECURITY.md),
-[licensing questions](../LICENSING_REVIEW.md) and
-[Testnet verification](../TESTNET_VERIFICATION.md) for remaining blockers.
+See [dependency investigation](../../DEPENDENCY_SECURITY.md),
+[licensing questions](../../LICENSING_REVIEW.md) and
+[Testnet verification](../../TESTNET_VERIFICATION.md) for remaining blockers.

@@ -120,7 +120,7 @@ the imported library's own README/manifest conflict or waive its notices.
 
 ## File-by-file matrix and wider scope (PR #10 follow-up)
 
-[PR10_LICENSING_SECURITY_REVIEW.md](review/PR10_LICENSING_SECURITY_REVIEW.md) has the
+[PR10_LICENSING_SECURITY_REVIEW.md](internal/review/PR10_LICENSING_SECURITY_REVIEW.md) has the
 per-file provenance and remediation matrix. It also adds a question this inventory
 did not cover: the absence of a library dependency edge does not address the GPL-3.0
 Uniswap V2 lineage of the router, pair and factory, which should also go to counsel.

@@ -64,7 +64,7 @@ copy, blindly overriding semver, or editing ignored-advisory lists is not a fix.
 
 Warnings remain: derivative 2.2.0 / RUSTSEC-2024-0388 and paste 1.0.15 /
 RUSTSEC-2024-0436 (unmaintained). No warning policy was relaxed. Further evidence
-and reproduction commands: [DEPENDENCY_SECURITY.md](../DEPENDENCY_SECURITY.md).
+and reproduction commands: [DEPENDENCY_SECURITY.md](../../DEPENDENCY_SECURITY.md).
 
 ## 2. Licensing: exact implicated material
 
@@ -115,7 +115,7 @@ corresponding source/build material and retained notices); replace uncleared
 implementation using independently established permissive provenance and review;
 or defer affected distribution/release claims. None was selected or implemented.
 Original MIT/Apache texts, NOTICE and the local GPL statement remain intact.
-[LICENSING_REVIEW.md](../LICENSING_REVIEW.md) records the notices, exact dependency
+[LICENSING_REVIEW.md](../../LICENSING_REVIEW.md) records the notices, exact dependency
 edges and authoritative compatibility reference. Legal review is needed for
 open-source distribution as well as any proposed commercial release.
 

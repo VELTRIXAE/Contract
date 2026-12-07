@@ -17,7 +17,7 @@ rewritten. No credentials were read from local keystores or cloud directories.
 
 Baseline `make build`, `make test` (253 tests), and `make lint` exited 0.
 Test helper deprecation warnings remain. Final run output is stored under
-`evidence/`; the old `docs/TECHNICAL_AUDIT.md` is a dated historical report.
+`evidence/`; the old `docs/internal/TECHNICAL_AUDIT.md` is a dated historical report.
 
 ## Findings and disposition
 

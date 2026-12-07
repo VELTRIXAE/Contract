@@ -55,7 +55,7 @@ token, every hop is a factory-registered pair; slippage bound.
 Exact-output input quotes round required effective input before grossing up for
 the pair's integer-rounded fee. Sufficient historical quotes retain their value;
 underfunded quotes can increase. Pair fee policy/invariant and this interface
-are unchanged. See [the counterexample and proof](review/PR9_REMEDIATION.md).
+are unchanged. See [the counterexample and proof](internal/review/PR9_REMEDIATION.md).
 
 ### Errors (`CombinedRouterError`)
 
