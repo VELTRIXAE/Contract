@@ -94,6 +94,12 @@ Read-only (simulation only, submits nothing). Checks:
 - the on-chain WASM of factory and router matches the recorded sha256
 - each recorded pool is the factory's registered pair for its tokens
 
+Add `--require-complete-pools` when publishing a manifest that should cover
+the entire factory. Verification then fails if the count of unique recorded
+pools differs from the factory's reported count. An empty manifest can pass
+this check against an empty factory. Check the reported reserves separately
+when confirming whether pools are funded.
+
 ## 5. Publish to consumers
 
 - Give `deployments/testnet.json` (IDs) to veltrixae-frontend and

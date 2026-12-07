@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # Read-only verification of a recorded deployment. Submits no transactions.
 #
-#   ./scripts/verify-deployment.sh [--network testnet] [--source <identity>]
+#   ./scripts/verify-deployment.sh [--network testnet] [--source <identity>] [--require-complete-pools]
 #
 # Checks: router.get_factory == factory, factory.fee_to_setter matches the
 # record, the on-chain WASM of factory/router matches the recorded sha256, and
 # every recorded pool is the factory's registered pair for its tokens.
 source "$(dirname "$0")/lib.sh"
 
-NETWORK="testnet"; SOURCE=""
+NETWORK="testnet"; SOURCE=""; REQUIRE_COMPLETE_POOLS=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --network) NETWORK="$2"; shift 2 ;;
     --source) SOURCE="$2"; shift 2 ;;
+    --require-complete-pools) REQUIRE_COMPLETE_POOLS=true; shift ;;
     -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
     *) die "Unknown argument: $1" ;;
   esac
@@ -21,6 +22,16 @@ require_public_testnet "$NETWORK"; require_stellar; require_jq; require_cmd curl
 OUT="$(deployment_file "$NETWORK")"
 [[ -f "$OUT" ]] || die "$OUT not found."
 jq -e '.network == "testnet"' "$OUT" >/dev/null || die "Manifest network is not testnet."
+pool_records="$(jq -ce '
+  (if has("pools") then .pools else [] end)
+  | select(type == "array")
+  | select(all(.[]; type == "object" and
+      ([.pair, .token_a, .token_b, .tx] | all(.[]; type == "string" and length > 0)) and
+      .token_a != .token_b and (.tx | test("^[0-9a-f]{64}$"))))
+  | select(length == (unique_by(.pair) | length))
+  | select(length == (unique_by([.token_a, .token_b] | sort) | length))
+' "$OUT")" || die "Manifest pools must be a list of unique pairs and token combinations with receipt hashes."
+recorded_count="$(jq -r 'length' <<<"$pool_records")"
 network="$(curl --fail --silent --show-error "$TESTNET_RPC_URL" -H 'Content-Type: application/json' --data '{"jsonrpc":"2.0","id":1,"method":"getNetwork"}')"
 [[ "$(jq -er .result.passphrase <<<"$network")" == "$TESTNET_PASSPHRASE" ]] || die "RPC network passphrase mismatch."
 
@@ -48,6 +59,9 @@ expected_setter="$(jq -r .fee_to_setter "$OUT")"
 if pair_count="$(view --id "$FACTORY_ID" -- all_pairs_length)"; then
   if [[ "$pair_count" =~ ^[0-9]+$ ]]; then
     pass "factory.all_pairs_length = $pair_count"
+    if [[ "$REQUIRE_COMPLETE_POOLS" == true && "$pair_count" != "$recorded_count" ]]; then
+      fail "manifest records $recorded_count pools but factory reports $pair_count"
+    fi
   else
     fail "factory.all_pairs_length returned a malformed count"
   fi
@@ -89,7 +103,7 @@ while read -r pool; do
   else
     fail "pool $pair reserves unavailable"
   fi
-done < <(jq -c '.pools[]?' "$OUT")
+done < <(jq -c '.[]' <<<"$pool_records")
 
 # Horizon retains more transaction history than the RPC retention window.
 while read -r tx; do
