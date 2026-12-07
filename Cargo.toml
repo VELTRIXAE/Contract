@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["contracts/testnet-aggregator"]
+members = ["contracts/amm", "contracts/testnet-aggregator"]
 
 [workspace.package]
 edition = "2021"
