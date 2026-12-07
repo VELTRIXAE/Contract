@@ -15,3 +15,9 @@ cargo tree --locked -i crypto-bigint
 ```
 
 Treat a failed audit as an outstanding release finding. Review the forwarder ABI and WASM when updating the SDK.
+
+## Replacement AMM verification
+
+The replacement AMM currently uses the existing Soroban SDK 22.0.11 lockfile. A separate resolution with the published SDK 30.0.0 and Soroban Env Host 30.0.1 still locked both vulnerable versions. The older elliptic-curve dependency keeps crypto-bigint 0.5.5, and ed25519-dalek 2.2.0 keeps curve25519-dalek 4.1.3.
+
+Both versions are absent from the contract WASM target graph. The native test graph still includes them and the strict audit remains a release gate. The fixed versions must resolve together with a compatible Stellar Host and pass both the native and Testnet checks.
