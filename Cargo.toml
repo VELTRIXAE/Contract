@@ -7,6 +7,7 @@ members = [
   "contracts/router",
   "contracts/library",
   "contracts/token",
+  "contracts/testnet-aggregator",
 ]
 
 [workspace.package]
