@@ -117,7 +117,7 @@ else:
         self.assertIn('refusing redeployment', result.stderr)
 
     def test_verifier_valid_record_is_read_only(self):
-        result = self.run_script('verify-deployment.sh')
+        result = self.run_script('verify-deployment.sh', '--require-complete-pools')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('factory.all_pairs_length = 0', result.stdout)
         self.assert_no_submission()
@@ -129,6 +129,27 @@ else:
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('factory.all_pairs_length unavailable', result.stdout)
         self.assert_no_submission()
+
+    def test_verifier_can_require_complete_pool_coverage(self):
+        self.env['PAIR_COUNT_OUTPUT'] = '1'
+        partial = self.run_script('verify-deployment.sh')
+        self.assertEqual(partial.returncode, 0, partial.stderr)
+        strict = self.run_script('verify-deployment.sh', '--require-complete-pools')
+        self.assertNotEqual(strict.returncode, 0)
+        self.assertIn('manifest records 0 pools but factory reports 1', strict.stdout)
+        self.assert_no_submission()
+
+    def test_verifier_rejects_duplicate_token_combinations_before_chain_reads(self):
+        record = json.loads(self.manifest.read_text())
+        record['pools'] = [
+            {'pair': 'CPAIR1', 'token_a': 'CTOKENA', 'token_b': 'CTOKENB', 'tx': '4' * 64},
+            {'pair': 'CPAIR2', 'token_a': 'CTOKENB', 'token_b': 'CTOKENA', 'tx': '5' * 64},
+        ]
+        self.manifest.write_text(json.dumps(record))
+        result = self.run_script('verify-deployment.sh', '--require-complete-pools')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Manifest pools must be a list of unique pairs', result.stderr)
+        self.assertFalse(self.calls.exists())
 
     def test_verifier_optional_source_stays_read_only(self):
         result = self.run_script('verify-deployment.sh', '--source', 'mock-identity')
