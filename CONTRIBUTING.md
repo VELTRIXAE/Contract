@@ -2,9 +2,15 @@
 
 ## Setup
 
+Install Git, Make, Rustup, and a C linker.
+
 ```bash
 git clone https://github.com/VELTRIXAE/Contract && cd Contract
-make test   # rustup installs Rust 1.99.1 and wasm32v1-none on first run
+rustup toolchain install 1.99.1 --profile minimal --target wasm32v1-none --component rustfmt --component clippy
+make build
+make test
+make fmt-check
+make lint
 ```
 
 ## Workflow
@@ -19,7 +25,9 @@ make test   # rustup installs Rust 1.99.1 and wasm32v1-none on first run
 4. If you changed contract behaviour, add an entry to
    `docs/UPSTREAM_ATTRIBUTION.md` (modifications list) and, for anything
    security-relevant, to `SECURITY.md`.
-5. Open a PR. CI must pass.
+5. Open a focused PR against `main` and include the rationale and test results. Require review and passing checks before merging. Use `Closes #N` when the PR fully resolves an existing issue and `Refs #N` for related or partial work.
+
+All contributions must keep deployment and integration Testnet-only. Use offline fixtures for automated tests. Mainnet configuration, signing and deployment are out of scope. Follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 Commit messages follow Conventional Commits (`feat:`, `fix:`, `test:`,
 `docs:`, `build:`, `ci:`, `deps:`).
@@ -88,7 +96,7 @@ Recover and verify existing deployments before proposing new ones. The scripts
 pin public Testnet; local/mainnet aliases are refused. Never paste seeds into
 logs, issues or PRs; the heuristic scanner supplements human review.
 
-See [contributor issue drafts](docs/issues/README.md) for scoped work. Keep
+See [contributor issue drafts](docs/internal/issues/README.md) for scoped work. Keep
 Apache/NOTICE/original author information, distinguish VELTRIXAE changes from
 Soroswap/Uniswap mathematics, and flag the unresolved library license conflict.
 Security-sensitive changes need a maintainer review; AMM changes additionally

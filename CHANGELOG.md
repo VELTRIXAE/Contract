@@ -9,7 +9,7 @@ a first testnet deployment is tagged.
 ## Unreleased
 
 ### Added
-- `docs/TECHNICAL_AUDIT.md`: verified build/test status, formatting
+- `docs/internal/TECHNICAL_AUDIT.md`: verified build/test status, formatting
   compliance, and outstanding dependency/licensing items.
 - CI now runs `cargo fmt --all -- --check` (and installs the `rustfmt`
   toolchain component) so formatting regressions fail the build.
@@ -38,4 +38,4 @@ a first testnet deployment is tagged.
 - soroban-sdk test helpers (`register_contract`, `register_stellar_asset_contract`,
   `Env::budget()`) are deprecated upstream; ~100 call sites in test code
   still use them. Test-only, does not affect release builds. Tracked in
-  `docs/TECHNICAL_AUDIT.md`.
+  `docs/internal/TECHNICAL_AUDIT.md`.

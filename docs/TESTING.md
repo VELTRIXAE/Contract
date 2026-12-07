@@ -13,7 +13,7 @@ tests stale WASM; `make test` always rebuilds first. CI does the same.
 
 Counts are from the last local run (`make test`, Rust 1.99, soroban-sdk
 22.0.11): **253 tests, all passing** at the historical baseline. See
-[review evidence](review/VERIFICATION_RESULTS.md) for the current run and added regressions.
+[review evidence](internal/review/VERIFICATION_RESULTS.md) for the current run and added regressions.
 
 | Crate | Tests | What they cover |
 |---|---:|---|
@@ -97,7 +97,7 @@ performing a separate initialize call. Pair deployment and all math are unchange
 
 ## PR #9 follow-up
 
-The [remediation report](review/PR9_REMEDIATION.md) records 269 passing Rust tests
+The [remediation report](internal/review/PR9_REMEDIATION.md) records 269 passing Rust tests
 and 12 offline script tests. Two additional constructor regressions cover legacy
 creation; admin denial is checked on actual constructor-created WASM. A persisted
 property counterexample and deterministic/release-router-WASM tests cover

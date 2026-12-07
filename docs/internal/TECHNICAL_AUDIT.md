@@ -3,7 +3,7 @@
 Verified findings from a code-level audit of this repository. Every claim
 below was checked by running the command shown, reading the referenced
 source, or diffing against the upstream commit in
-[docs/UPSTREAM_ATTRIBUTION.md](UPSTREAM_ATTRIBUTION.md). Nothing here is
+[docs/UPSTREAM_ATTRIBUTION.md](../UPSTREAM_ATTRIBUTION.md). Nothing here is
 inferred from documentation alone.
 
 Date: 2026-11-02. Commit audited: `7ea7885` (`main`).
@@ -69,7 +69,7 @@ Test counts by crate, all passing, 0 failing:
      crate, and inside the crate only test files use it). **Fixed:** gated
      the re-export behind `#[cfg(test)]`, consistent with the existing
      pattern described in
-     [docs/UPSTREAM_ATTRIBUTION.md](UPSTREAM_ATTRIBUTION.md) item 11
+     [docs/UPSTREAM_ATTRIBUTION.md](../UPSTREAM_ATTRIBUTION.md) item 11
      ("test-only contract methods moved into `#[cfg(test)]` impl blocks").
 
    Both are lint-only; neither affects any already-fixed security property
@@ -139,7 +139,7 @@ These were checked and confirmed accurate; no code change was warranted.
 ## Differences from upstream Soroswap
 
 Already fully enumerated in
-[docs/UPSTREAM_ATTRIBUTION.md](UPSTREAM_ATTRIBUTION.md); this audit
+[docs/UPSTREAM_ATTRIBUTION.md](../UPSTREAM_ATTRIBUTION.md); this audit
 re-verified items 1 (division-by-zero fix), 2 (router path validation) and
 5 (single release profile with `overflow-checks = true`) by reading the
 current source, not just trusting the document. All three are present and

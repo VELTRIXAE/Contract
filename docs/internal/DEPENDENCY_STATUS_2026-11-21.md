@@ -1,5 +1,7 @@
 # Dependency status — 2026-11-21
 
+> Historical record. Its SDK migration claim was not supported by the lockfile. See [current dependency security](../DEPENDENCY_SECURITY.md).
+
 **RUSTSEC-2026-0387** (`crypto-bigint 0.5.5`, patched in `>=0.7.6`) is
 resolved. The advisory concerns timing variability in operations intended to be
 constant-time. See the

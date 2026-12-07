@@ -1,0 +1,27 @@
+name: Bug report
+description: Report incorrect contract behavior on local fixtures or Stellar Testnet.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: Use the private reporting link in the template chooser for security vulnerabilities.
+  - type: input
+    id: context
+    attributes:
+      label: Contract, function and commit
+      description: Include the public Testnet contract ID if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include commands or a failing test. Share public Testnet evidence only.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true

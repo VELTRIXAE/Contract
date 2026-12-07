@@ -39,7 +39,7 @@ FAIL: contract-workspace RustSec audit, **RUSTSEC-2026-0387** in crypto-bigint
 elliptic-curve 0.5 requirement; 0.7.10 dry-run resolution also fails. No unsafe
 major override, cryptographic patch, ignored advisory or weakened gate was added.
 The normal WASM graph excludes this crate. Unmaintained warnings remain for
-derivative and paste. See [dependency investigation](../DEPENDENCY_SECURITY.md).
+derivative and paste. See [dependency investigation](../../DEPENDENCY_SECURITY.md).
 
 ## Blockers and limits
 
@@ -50,7 +50,7 @@ derivative and paste. See [dependency investigation](../DEPENDENCY_SECURITY.md).
   No deployment, initialization, upload, funding, pool or TTL transaction was sent.
 - Upstream library GPL-3.0 manifest conflicts with the repository Apache license.
   No legal resolution or relicensing is claimed; upstream/legal clarification is
-  still needed. See [licensing review](../LICENSING_REVIEW.md).
+  still needed. See [licensing review](../../LICENSING_REVIEW.md).
 - No independent audit. Legacy initialization risk remains on old immutable
   artifacts. Live CLI constructor deployment, XDR provenance binding and network
   restore are untested. No mainnet/value-use readiness claim is made.

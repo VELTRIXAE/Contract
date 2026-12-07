@@ -1,6 +1,22 @@
 # VELTRIXAE Contracts
 
+[![CI](https://github.com/VELTRIXAE/Contract/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/VELTRIXAE/Contract/actions/workflows/ci.yml)
+[![MIT for original additions](https://img.shields.io/badge/original_additions-MIT-blue)](LICENSE)
+[![Apache-2.0 declarations](https://img.shields.io/badge/derived_contract_declarations-Apache--2.0-blue)](LICENSE-APACHE)
+
 Soroban smart contracts for the **VELTRIXAE** constant-product AMM on Stellar.
+
+## What VELTRIXAE adds beyond Soroswap
+
+- [Exact-output rounding](contracts/library/src/quotes.rs) accounts for the pair's rounded fee when computing the required input.
+- [SDK and build migration](docs/UPSTREAM_COMPARISON.md#sdk-migration) consolidates upstream's mixed SDK versions on Soroban SDK 22.0.11 and targets `wasm32v1-none`.
+- [Atomic Factory and Router constructors](docs/CONTRACTS.md#deployment-initialization) initialize new contracts during deployment.
+- [Offline tooling](tools/spec-tool/) generates TypeScript clients and interface metadata from compiled WASM.
+- [Testnet deployment verification](scripts/verify-deployment.sh) checks on-chain WASM hashes, contract linkage, and recorded receipts.
+- [Regression tests](docs/TESTING.md) cover rounding, authorization, invalid paths, and state boundaries.
+
+See the [upstream attribution](docs/UPSTREAM_ATTRIBUTION.md) and [license review](docs/LICENSING_REVIEW.md) for provenance and the unresolved library license question.
+
 
 | Contract              | Crate                 | WASM                     | Role                                                |
 |-----------------------|-----------------------|--------------------------|-----------------------------------------------------|
@@ -26,21 +42,19 @@ and `veltrixae-test-token` (test-only token).
 
 ## Quick start
 
-Requirements: Rust 1.99.1 (installed automatically from `rust-toolchain.toml`,
-including the `wasm32v1-none` target), `make`. Optional: the
-[Stellar CLI](https://developers.stellar.org/docs/tools/cli) for optimization
-and deployment, Node.js for building the bindings, `jq` for the scripts.
+Install Git, Make, [Rustup](https://rustup.rs/), and a C linker (Xcode Command Line Tools on macOS or a standard build toolchain on Linux).
 
 ```bash
-make build      # compile all contracts to target/wasm32v1-none/release/
-make test       # build WASM, then run every unit, integration and property test
-make lint       # clippy correctness lints
-make bindings   # regenerate TypeScript clients in bindings/
-make metadata   # regenerate interface JSON in metadata/
+git clone https://github.com/VELTRIXAE/Contract.git
+cd Contract
+rustup toolchain install 1.99.1 --profile minimal --target wasm32v1-none --component rustfmt --component clippy
+make build
+make test
+make fmt-check
+make lint
 ```
 
-Integration tests load the compiled WASM, so always use `make test` (or build
-the WASM first) after changing contract code.
+`make test` builds the WASM before running integration tests. Use `make bindings metadata` to regenerate TypeScript clients and interface metadata. Metadata export needs `jq`. Use the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) for optimization and Testnet deployment.
 
 ## Repository layout
 
@@ -83,16 +97,6 @@ submits transactions requires an explicit confirmation, refuses mainnet, and
 reads keys only from the Stellar CLI keystore. See
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-Successful deployment steps are recorded in an atomic, public-only journal
-under `deployments/` (completed IDs, artifact hashes and validated receipt
-identifiers), so a failure part-way through no longer discards provenance. The
-journal contains no signing material, keystore contents or secret environment
-data, and the final manifest is only written after all steps succeed. A
-read-only recovery report lists completed versus missing steps without
-submitting transactions; automatic resumption is not implemented. Journal
-location, schema and the manual recovery procedure are documented in
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-
 An older Testnet deployment from commit `133b18d00505108c26382cb44045abab48b51882`
 has public IDs and receipts preserved in the backend repository. Read-only checks
 on 2026-11-21 matched its Factory, Router and uploaded Pair WASM hashes. Its
@@ -112,14 +116,11 @@ provenance, licensing, liquidity and wallet-signing limitations.
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): testnet build, deploy, verify
 - [docs/TESTING.md](docs/TESTING.md): test suites and how to run them
 - [docs/UPSTREAM_ATTRIBUTION.md](docs/UPSTREAM_ATTRIBUTION.md): what came from Soroswap and what changed
-- [docs/TECHNICAL_AUDIT.md](docs/TECHNICAL_AUDIT.md): verified build/test status and audit findings
 - [docs/TESTNET_VERIFICATION.md](docs/TESTNET_VERIFICATION.md): read-only evidence and verification blockers
 - [docs/UPSTREAM_COMPARISON.md](docs/UPSTREAM_COMPARISON.md): exact upstream comparison and licensing limits
 - [docs/DEPENDENCY_SECURITY.md](docs/DEPENDENCY_SECURITY.md): unresolved RustSec advisory and dependency constraints
 - [docs/LICENSING_REVIEW.md](docs/LICENSING_REVIEW.md): preserved licenses and unresolved upstream conflict
-- [docs/PRODUCTION_GOVERNANCE.md](docs/PRODUCTION_GOVERNANCE.md): launch gates, multisig defaults, custody policy and external approvals
-- [docs/review/PR9_REMEDIATION.md](docs/review/PR9_REMEDIATION.md): PR #9 findings, verified fixes and remaining approvals
-- [docs/review/BASELINE_AUDIT.md](docs/review/BASELINE_AUDIT.md): maintainer review baseline
+- [Code of conduct](CODE_OF_CONDUCT.md): community standards and reporting
 - [SECURITY.md](SECURITY.md): threat model, known limitations, reporting
 - [CONTRIBUTING.md](CONTRIBUTING.md): development workflow
 - [CHANGELOG.md](CHANGELOG.md): notable changes
