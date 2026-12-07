@@ -24,8 +24,6 @@ updates:
       # branch; let Dependabot propose only 22.x patch/minor updates.
       - dependency-name: "soroban-sdk"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "soroban-token-sdk"
-        update-types: ["version-update:semver-major"]
     groups:
       # The Soroban SDK crates must move together; a major bump changes the
       # host interface and needs manual review and a full test run.
@@ -36,33 +34,6 @@ updates:
         update-types: ["minor", "patch"]
         exclude-patterns:
           - "soroban-*"
-
-  # TypeScript contract bindings consumed by veltrixae-frontend and
-  # veltrixae-aggregator.
-  - package-ecosystem: "npm"
-    cooldown:
-      default-days: 7
-    directories:
-      - "/bindings/factory"
-      - "/bindings/pair"
-      - "/bindings/router"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 5
-    labels: ["dependencies", "bindings"]
-    commit-message:
-      prefix: "deps(bindings)"
-    ignore:
-      # The generated tsconfig (from soroban-spec-typescript) does not yet
-      # build with TypeScript 7 (TS5011 rootDir). Revisit when the generator
-      # template supports it.
-      - dependency-name: "typescript"
-        update-types: ["version-update:semver-major"]
-    groups:
-      stellar-sdk:
-        patterns:
-          - "@stellar/*"
 
   # GitHub Actions used by CI.
   - package-ecosystem: "github-actions"

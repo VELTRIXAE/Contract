@@ -21,8 +21,6 @@
 .DS_Store
 
 # Bindings build output (sources are committed, build artefacts are not)
-bindings/**/node_modules/
-bindings/**/dist/
 
 # Local agent/cloud credentials and signing material
 .aws/

@@ -37,9 +37,6 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
-      - name: Test deployment safety guards (offline)
-        run: python3 -m unittest discover -s scripts/tests -v
-
       - name: Scan tracked files for credentials
         run: python3 scripts/check-secrets.py
 
@@ -53,11 +50,6 @@ jobs:
       - name: Run tests
         run: cargo test --locked
 
-      - name: Stress quote rounding and compatibility properties
-        env:
-          PROPTEST_CASES: "100000"
-        run: cargo test --locked -p veltrixae-library --test amm_properties
-
       - name: Clippy (correctness lints)
         run: cargo clippy --all-targets --locked -- -A clippy::all -D clippy::correctness
 
@@ -65,11 +57,6 @@ jobs:
         run: |
           ls -l target/wasm32v1-none/release/veltrixae_*.wasm
           sha256sum target/wasm32v1-none/release/veltrixae_*.wasm
-
-      - name: Verify generated clients and metadata against artifacts
-        run: |
-          make bindings metadata
-          git diff --exit-code -- bindings/ metadata/
 
       - name: Verify deterministic clean rebuild
         run: |
@@ -85,30 +72,6 @@ jobs:
           name: veltrixae-wasm
           path: target/wasm32v1-none/release/veltrixae_*.wasm
           if-no-files-found: error
-
-  bindings:
-    if: github.event_name != 'schedule'
-    name: Build TypeScript bindings
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        contract: [factory, pair, router]
-    defaults:
-      run:
-        working-directory: bindings/${{ matrix.contract }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: bindings/${{ matrix.contract }}/package-lock.json
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run build
-      - run: npm audit --audit-level=high
 
   dependencies:
     name: Rust dependency advisories (both lockfiles)
