@@ -13,4 +13,5 @@ doctest = false
 soroban-sdk.workspace = true
 
 [dev-dependencies]
-soroban-sdk = { workspace = true, features = ["testutils"] }
+soroban-sdk = { workspace = true, features = ["testutils", "hazmat"] }
+hex-literal = "0.4"
