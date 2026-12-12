@@ -25,3 +25,10 @@ cargo tree --locked -i curve25519-dalek
 The AMM WASM digest changed when rebuilt against the local SDK patch.
 Reverify the resulting artifact on Testnet before adding its hash to a
 deployment manifest.
+
+The workspace also backports the Stellar XDR string bounds check for
+[GHSA-x57h-xx53-v53w](https://github.com/advisories/GHSA-x57h-xx53-v53w).
+Soroban Env Common requires stellar-xdr 22.1.0, so Cargo resolves the patched
+local crate for that exact version. The AMM test suite checks decoded string
+bounds through the SDK's XDR re-export. See the [vendor source and patch
+notes](../vendor/README.md).

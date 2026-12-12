@@ -28,3 +28,4 @@ debug-assertions = true
 [patch.crates-io]
 soroban-sdk = { path = "vendor/soroban-sdk-22.0.11" }
 soroban-env-host = { path = "vendor/soroban-env-host-22.1.3" }
+stellar-xdr = { path = "vendor/stellar-xdr-22.1.0" }
