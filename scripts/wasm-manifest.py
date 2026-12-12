@@ -26,11 +26,14 @@ def artifact_record(path: Path) -> dict:
 
 def main() -> None:
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    toolchain = subprocess.check_output(["rustc", "--version"], cwd=ROOT, text=True).strip()
+    compiler = subprocess.check_output(["rustc", "--version", "--verbose"], cwd=ROOT, text=True)
+    version, *details = compiler.splitlines()
+    compiler_details = dict(line.split(": ", 1) for line in details if ": " in line)
     manifest = {
         "schemaVersion": 1,
         "sourceCommit": commit,
-        "toolchain": toolchain,
+        "toolchain": version,
+        "buildHost": compiler_details["host"],
         "target": TARGET,
         "lockfileSha256": hashlib.sha256((ROOT / "Cargo.lock").read_bytes()).hexdigest(),
         "artifacts": [artifact_record(RELEASE / name) for name in ARTIFACTS],
