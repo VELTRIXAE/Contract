@@ -18,3 +18,24 @@ make lint
 ```
 
 See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
+
+## Verify build artifacts
+
+CI uploads both raw WASM files and `wasm-manifest.json` in the `veltrixae-wasm`
+artifact after confirming a clean rebuild on the same runner produces identical bytes.
+The manifest records the source commit, Rust version, build host, target,
+lockfile SHA-256, and each WASM
+file's size and SHA-256. To generate it locally, run these commands from a clean
+checkout using the pinned toolchain.
+
+```sh
+make build
+python3 scripts/wasm-manifest.py
+```
+
+Compare the file hashes with the hashes shown in **Settings → Testnet readiness**
+or the [live readiness API](https://veltrixae.com/api/aggregator/readiness) after
+the corresponding backend and frontend releases. Use the manifest from the
+actual deployment build. The same Rust version and target can produce
+different AMM hashes on different build hosts. The manifest covers raw outputs.
+Check optimized or otherwise transformed WASM separately before deployment.
