@@ -1821,6 +1821,7 @@ impl<const MAX: u32> core::str::FromStr for StringM<MAX> {
     type Err = Error;
     fn from_str(s: &str) -> core::result::Result<Self, Self::Err> {
         let b = escape_bytes::unescape(s.as_bytes()).map_err(|_| Error::Invalid)?;
+        // VELTRIXAE backport of the Stellar bounds check (CVE-2026-29795).
         Self::try_from(b)
     }
 }
