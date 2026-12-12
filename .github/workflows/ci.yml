@@ -67,10 +67,16 @@ jobs:
           done
           sha256sum --check /tmp/wasm-before.sha256
 
+      - name: Generate WASM manifest
+        run: python3 scripts/wasm-manifest.py > target/wasm32v1-none/release/wasm-manifest.json
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: veltrixae-wasm
-          path: target/wasm32v1-none/release/veltrixae_*.wasm
+          path: |
+            target/wasm32v1-none/release/veltrixae_amm.wasm
+            target/wasm32v1-none/release/veltrixae_testnet_aggregator.wasm
+            target/wasm32v1-none/release/wasm-manifest.json
           if-no-files-found: error
 
   dependencies:
