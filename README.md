@@ -20,6 +20,10 @@ The [contract evidence guide](docs/TESTNET_EVIDENCE.md) lists both deployed addr
 
 [Reproduce the ledger checks](https://github.com/VELTRIXAE/Aggregator-and-Backend/blob/main/docs/STELLAR_EVIDENCE.md) · [Run the portable receipt example](https://github.com/VELTRIXAE/frontend/blob/main/docs/RECEIPT_INTEGRATION.md) · [Live API readiness](https://veltrixae.com/api/aggregator/readiness)
 
+## What this adds to Stellar
+
+The AMM exposes exact-input and exact-output swaps, token-reserve reads, and liquidity share accounting. The Testnet forwarder anchors wallet authorization before invoking the configured pool. The [contract evidence guide](docs/TESTNET_EVIDENCE.md) connects these entry points and regression tests to the actual contract IDs, deployed WASM hashes, and settlement receipts.
+
 ## Build and test
 
 Install Rust with rustup. The repository pins the Rust toolchain and `wasm32v1-none` target.
