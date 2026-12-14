@@ -6,6 +6,10 @@
 
 The forwarder targets the pool configured in its constructor. This release targets Testnet. Mainnet requires independent review of the actual deployment artifacts and resolution of the [dependency findings](docs/DEPENDENCY_SECURITY.md).
 
+## What this adds to Stellar
+
+The AMM exposes exact-input and exact-output swaps, token-reserve reads, and liquidity share accounting. The Testnet forwarder anchors wallet authorization before invoking the configured pool. The [contract evidence guide](docs/TESTNET_EVIDENCE.md) connects these entry points and regression tests to the actual contract IDs, deployed WASM hashes, and settlement receipts.
+
 ## Build and test
 
 Install Rust with rustup. The toolchain file pins the compiler and WASM target.
