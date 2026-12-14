@@ -352,6 +352,63 @@ mod tests {
     use soroban_sdk::testutils::Address as _;
 
     #[test]
+    fn reverse_exact_output_uses_the_smallest_input_and_rejects_stale_limits() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let issuer = Address::generate(&env);
+        let lp = Address::generate(&env);
+        let trader = Address::generate(&env);
+        let a = env
+            .register_stellar_asset_contract_v2(issuer.clone())
+            .address();
+        let b = env.register_stellar_asset_contract_v2(issuer).address();
+        let pool = env.register(Amm, (&a, &b));
+        let amm = AmmClient::new(&env, &pool);
+        for (asset, owner, amount) in [(&a, &lp, 10_000), (&b, &lp, 20_000), (&b, &trader, 3_000)] {
+            token::StellarAssetClient::new(&env, asset).mint(owner, &amount);
+        }
+        amm.deposit(&lp, &10_000, &20_000, &1, &100);
+        let path = vec![&env, b.clone(), a.clone()];
+        let trader_a = token::Client::new(&env, &a);
+        let trader_b = token::Client::new(&env, &b);
+
+        let desired = 1_000;
+        let required = 2_230;
+        assert_eq!(
+            amm.router_get_amounts_in(&desired, &path),
+            vec![&env, required, desired]
+        );
+        assert_eq!(
+            amm.router_get_amounts_out(&(required - 1), &path).last(),
+            Some(999)
+        );
+        assert_eq!(
+            amm.try_swap_tokens_for_exact_tokens(&desired, &(required - 1), &path, &trader, &100),
+            Err(Ok(Error::Limit))
+        );
+        let expired = env.ledger().timestamp();
+        assert_eq!(
+            amm.try_swap_tokens_for_exact_tokens(&desired, &required, &path, &trader, &expired),
+            Err(Ok(Error::Deadline))
+        );
+        assert_eq!(amm.get_reserves(), (10_000, 20_000));
+        assert_eq!(
+            (trader_a.balance(&trader), trader_b.balance(&trader)),
+            (0, 3_000)
+        );
+
+        assert_eq!(
+            amm.swap_tokens_for_exact_tokens(&desired, &required, &path, &trader, &100),
+            vec![&env, required, desired]
+        );
+        assert_eq!(amm.get_reserves(), (9_000, 22_230));
+        assert_eq!(
+            (trader_a.balance(&trader), trader_b.balance(&trader)),
+            (1_000, 770)
+        );
+    }
+
+    #[test]
     fn funding_swapping_and_redeeming_preserve_balances_and_authorization() {
         let env = Env::default();
         let issuer = Address::generate(&env);
