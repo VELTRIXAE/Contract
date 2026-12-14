@@ -7,6 +7,7 @@ and Soroban Env Host 22.1.3. The patched native host graph resolves
 
 - [RUSTSEC-2026-0387](https://rustsec.org/advisories/RUSTSEC-2026-0387.html)
 - [RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620.html)
+- [RUSTSEC-2026-0675](https://rustsec.org/advisories/RUSTSEC-2026-0675.html), addressed by the root lockfile update to `ecdsa 0.17.1`
 
 The published Soroban host 30.0.1 still requires elliptic-curve 0.13 and
 ed25519-dalek 2.x. Those versions cannot resolve both patched dependencies.
