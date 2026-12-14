@@ -1,45 +1,52 @@
 # VELTRIXAE Contracts
 
-[![CI](https://github.com/VELTRIXAE/Contract/actions/workflows/ci.yml/badge.svg)](https://github.com/VELTRIXAE/Contract/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE-APACHE)
+[![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-334155?logo=stellar&logoColor=white)](https://developers.stellar.org/docs/build/smart-contracts/overview)
+[![Contract CI](https://github.com/VELTRIXAE/Contract/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/VELTRIXAE/Contract/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE-APACHE)
 
-[VELTRIXAE](https://veltrixae.com) builds trading tools on Stellar. This repository contains the [single-pair AMM](contracts/amm/README.md), the [Testnet route forwarder](contracts/testnet-aggregator/README.md), and an offline WASM interface inspection tool.
+**Soroban swap and liquidity contracts for Stellar Testnet.** VELTRIXAE's Rust contracts hold the XLM/VTXTEST pool, enforce swap limits and deadlines, and account for liquidity shares.
 
-The forwarder targets the pool configured in its constructor. This release targets Testnet. Mainnet requires independent review of the actual deployment artifacts and resolution of the [dependency findings](docs/DEPENDENCY_SECURITY.md).
+[Open the Testnet app](https://veltrixae.com/app/swap) · [View the wallet-free swap receipt](https://veltrixae.com/app/transactions/receipt?hash=58a8cf66a63408bf613cede75f6d32faa5121afc1eb1a62544ac6a683438df03) · [Contract evidence](docs/TESTNET_EVIDENCE.md)
 
-## What this adds to Stellar
+## What VELTRIXAE adds to Stellar
 
-The AMM exposes exact-input and exact-output swaps, token-reserve reads, and liquidity share accounting. The Testnet forwarder anchors wallet authorization before invoking the configured pool. The [contract evidence guide](docs/TESTNET_EVIDENCE.md) connects these entry points and regression tests to the actual contract IDs, deployed WASM hashes, and settlement receipts.
+- **Single-pair AMM.** The pool supports exact-input and exact-output swaps, reserve reads, deposits, and withdrawals. Its exact-output regression checks that one unit below the required input misses the target and that rejected swaps leave reserves and balances unchanged. [AMM implementation](contracts/amm/src/lib.rs)
+- **Wallet-authorized forwarding.** The forwarder validates the route and deadline, requires wallet authorization, and calls the pool configured at deployment. [Forwarder implementation](contracts/testnet-aggregator/src/lib.rs)
+- **Inspectable WASM.** The offline [interface inspection tool](tools/spec-tool/) and CI manifests help developers inspect contract interfaces and compare artifacts with deployed code.
+
+## Live Testnet evidence
+
+The [contract evidence guide](docs/TESTNET_EVIDENCE.md) lists both deployed addresses and WASM SHA-256 hashes. The hosted Freighter swap at ledger **6,247,897** settled **0.9179391 VTXTEST** for **0.01 XLM** and charged **0.010815 XLM** in network fees. The deployed artifacts come from the source revision recorded in the evidence guide. Current CI builds have their own artifact manifests.
+
+[Reproduce the ledger checks](https://github.com/VELTRIXAE/Aggregator-and-Backend/blob/main/docs/STELLAR_EVIDENCE.md) · [Run the portable receipt example](https://github.com/VELTRIXAE/frontend/blob/main/docs/RECEIPT_INTEGRATION.md) · [Live API readiness](https://veltrixae.com/api/aggregator/readiness)
 
 ## Build and test
 
-Install Rust with rustup. The toolchain file pins the compiler and WASM target.
+Install Rust with rustup. The repository pins the Rust toolchain and `wasm32v1-none` target.
 
 ```sh
+git clone https://github.com/VELTRIXAE/Contract.git
+cd Contract
 make build
 make test
 make fmt-check
 make lint
 ```
 
-See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
-
 ## Verify build artifacts
 
-CI uploads both raw WASM files and `wasm-manifest.json` in the `veltrixae-wasm`
-artifact after confirming a clean rebuild on the same runner produces identical bytes.
-The manifest records the source commit, Rust version, build host, target,
-lockfile SHA-256, and each WASM
-file's size and SHA-256. To generate it locally, run these commands from a clean
-checkout using the pinned toolchain.
+CI builds the raw WASM files twice on the same runner, compares the bytes, and uploads them with `wasm-manifest.json` in the `veltrixae-wasm` artifact. The manifest records the source commit, Rust version, build host, target, lockfile SHA-256, and each output's size and SHA-256.
 
 ```sh
 make build
 python3 scripts/wasm-manifest.py
 ```
 
-Compare the file hashes with the hashes shown in **Settings → Testnet readiness**
-or the [live readiness API](https://veltrixae.com/api/aggregator/readiness) after
-the corresponding backend and frontend releases. Use the manifest from the
-actual deployment build. The same Rust version and target can produce
-different AMM hashes on different build hosts. The manifest covers raw outputs.
-Check optimized or otherwise transformed WASM separately before deployment.
+Use the manifest from the actual deployed build when comparing with **Settings → Testnet readiness** or the [live readiness API](https://veltrixae.com/api/aggregator/readiness). Build hosts can produce different raw WASM hashes. If a build optimizes or transforms the WASM before deployment, compare the deployed binary separately.
+
+## Repositories and contributing
+
+- [Aggregator and Backend](https://github.com/VELTRIXAE/Aggregator-and-Backend) verifies the deployed contracts, checks quotes, and prepares unsigned swaps.
+- [Frontend](https://github.com/VELTRIXAE/frontend) connects Freighter and displays the signed limits, settled amounts, and actual fees.
+
+See [contributing](CONTRIBUTING.md), [security](SECURITY.md), and [dependency security](docs/DEPENDENCY_SECURITY.md). The hosted contracts are a Testnet deployment. Mainnet deployment requires independent review of the intended artifacts.
