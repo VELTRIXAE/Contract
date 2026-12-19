@@ -210,7 +210,8 @@ mod tests {
         let amm = AmmClient::new(&env, &amm_id);
         let forwarder_id = env.register(TestnetAggregator, (&amm_id,));
         let forwarder = TestnetAggregatorClient::new(&env, &forwarder_id);
-        for (asset, holder, amount) in [(&a, &lp, 10_000), (&b, &lp, 20_000), (&b, &wallet, 3_000)] {
+        for (asset, holder, amount) in [(&a, &lp, 10_000), (&b, &lp, 20_000), (&b, &wallet, 3_000)]
+        {
             StellarAssetClient::new(&env, asset).mint(holder, &amount);
         }
         let deadline = 100;
