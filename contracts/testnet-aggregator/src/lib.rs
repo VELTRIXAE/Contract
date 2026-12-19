@@ -193,6 +193,76 @@ mod tests {
     }
 
     #[test]
+    fn exact_output_forwarder_preserves_the_pool_when_the_cap_is_too_low() {
+        use soroban_sdk::token::{Client, StellarAssetClient};
+        use veltrixae_amm::{Amm, AmmClient};
+
+        let env = Env::default();
+        env.mock_all_auths();
+        let issuer = Address::generate(&env);
+        let lp = Address::generate(&env);
+        let wallet = Address::generate(&env);
+        let a = env
+            .register_stellar_asset_contract_v2(issuer.clone())
+            .address();
+        let b = env.register_stellar_asset_contract_v2(issuer).address();
+        let amm_id = env.register(Amm, (&a, &b));
+        let amm = AmmClient::new(&env, &amm_id);
+        let forwarder_id = env.register(TestnetAggregator, (&amm_id,));
+        let forwarder = TestnetAggregatorClient::new(&env, &forwarder_id);
+        for (asset, holder, amount) in [(&a, &lp, 10_000), (&b, &lp, 20_000), (&b, &wallet, 3_000)] {
+            StellarAssetClient::new(&env, asset).mint(holder, &amount);
+        }
+        let deadline = 100;
+        amm.deposit(&lp, &10_000, &20_000, &1, &deadline);
+
+        let path = vec![&env, b.clone(), a.clone()];
+        let route = vec![
+            &env,
+            Route {
+                protocol_id: 0,
+                path: path.clone(),
+                parts: 1,
+                bytes: None,
+            },
+        ];
+        let token_a = Client::new(&env, &a);
+        let token_b = Client::new(&env, &b);
+        let balances = |owner| (token_a.balance(owner), token_b.balance(owner));
+        let desired = 1_000;
+        let required = 2_230;
+        assert_eq!(
+            amm.router_get_amounts_in(&desired, &path),
+            vec![&env, required, desired]
+        );
+        assert!(forwarder
+            .try_swap_tokens_for_exact_tokens(
+                &b,
+                &a,
+                &desired,
+                &(required - 1),
+                &route,
+                &wallet,
+                &deadline,
+            )
+            .is_err());
+        assert_eq!(amm.get_reserves(), (10_000, 20_000));
+        assert_eq!(balances(&amm_id), (10_000, 20_000));
+        assert_eq!(balances(&wallet), (0, 3_000));
+
+        assert_eq!(
+            forwarder.swap_tokens_for_exact_tokens(
+                &b, &a, &desired, &required, &route, &wallet, &deadline,
+            ),
+            vec![&env, required, desired]
+        );
+        assert_eq!(amm.get_reserves(), (9_000, 22_230));
+        assert_eq!(balances(&amm_id), (9_000, 22_230));
+        assert_eq!(balances(&wallet), (1_000, 770));
+        assert_eq!(balances(&forwarder_id), (0, 0));
+    }
+
+    #[test]
     fn rejects_repeated_route_tokens() {
         let env = Env::default();
         let input = Address::generate(&env);
