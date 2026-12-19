@@ -1817,6 +1817,7 @@ name = "veltrixae-testnet-aggregator"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
+ "veltrixae-amm",
 ]
 
 [[package]]
