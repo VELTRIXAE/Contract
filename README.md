@@ -2,7 +2,7 @@
 
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-334155?logo=stellar&logoColor=white)](https://developers.stellar.org/docs/build/smart-contracts/overview)
 [![Contract CI](https://github.com/VELTRIXAE/Contract/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/VELTRIXAE/Contract/actions/workflows/ci.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE-APACHE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **Soroban swap and liquidity contracts for Stellar Testnet.** VELTRIXAE's Rust contracts hold the XLM/VTXTEST pool, enforce swap limits and deadlines, and account for liquidity shares.
 
@@ -66,3 +66,7 @@ Use the manifest from the actual deployed build when comparing with **Settings â
 - [Frontend](https://github.com/VELTRIXAE/frontend) connects Freighter and displays the signed limits, settled amounts, and actual fees.
 
 See [contributing](CONTRIBUTING.md), [security](SECURITY.md), and [dependency security](docs/DEPENDENCY_SECURITY.md). The hosted contracts are a Testnet deployment. Mainnet deployment requires independent review of the intended artifacts.
+
+## License
+
+VELTRIXAE code is available under the [MIT License](LICENSE). The Stellar crates in [`vendor/`](vendor/README.md) keep their own Apache-2.0 licenses.
