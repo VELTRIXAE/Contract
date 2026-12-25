@@ -7,6 +7,10 @@ use soroban_sdk::{
     IntoVal, Symbol, Vec,
 };
 
+// Matches the AMM. Soroban archives an instance whose TTL runs out, and a call alone does not extend it.
+const TTL_THRESHOLD: u32 = 30_000;
+const TTL_EXTEND_TO: u32 = 120_000;
+
 #[contracttype]
 #[derive(Clone)]
 pub struct Route {
@@ -77,6 +81,7 @@ impl TestnetAggregator {
         )?;
         // Anchor the wallet authorization at this entry point before the router call.
         to.require_auth();
+        keep_alive(&env);
         Ok(env.invoke_contract(
             &router(&env)?,
             &Symbol::new(&env, "swap_exact_tokens_for_tokens"),
@@ -112,6 +117,7 @@ impl TestnetAggregator {
         )?;
         // Anchor the wallet authorization at this entry point before the router call.
         to.require_auth();
+        keep_alive(&env);
         Ok(env.invoke_contract(
             &router(&env)?,
             &Symbol::new(&env, "swap_tokens_for_exact_tokens"),
@@ -125,6 +131,12 @@ impl TestnetAggregator {
             ],
         ))
     }
+}
+
+fn keep_alive(env: &Env) {
+    env.storage()
+        .instance()
+        .extend_ttl(TTL_THRESHOLD, TTL_EXTEND_TO);
 }
 
 fn router(env: &Env) -> Result<Address, Error> {
@@ -261,6 +273,59 @@ mod tests {
         assert_eq!(balances(&amm_id), (9_000, 22_230));
         assert_eq!(balances(&wallet), (1_000, 770));
         assert_eq!(balances(&forwarder_id), (0, 0));
+    }
+
+    #[test]
+    fn swaps_keep_the_forwarder_instance_alive() {
+        use soroban_sdk::testutils::{storage::Instance as _, Ledger as _};
+        use soroban_sdk::token::StellarAssetClient;
+        use veltrixae_amm::{Amm, AmmClient};
+
+        let env = Env::default();
+        env.mock_all_auths();
+        env.ledger().with_mut(|ledger| {
+            ledger.min_persistent_entry_ttl = TTL_THRESHOLD;
+            ledger.max_entry_ttl = TTL_EXTEND_TO * 2;
+        });
+        let issuer = Address::generate(&env);
+        let lp = Address::generate(&env);
+        let wallet = Address::generate(&env);
+        let a = env
+            .register_stellar_asset_contract_v2(issuer.clone())
+            .address();
+        let b = env.register_stellar_asset_contract_v2(issuer).address();
+        let amm_id = env.register(Amm, (&a, &b));
+        let forwarder_id = env.register(TestnetAggregator, (&amm_id,));
+        let forwarder = TestnetAggregatorClient::new(&env, &forwarder_id);
+        for (asset, holder) in [(&a, &lp), (&b, &lp), (&a, &wallet)] {
+            StellarAssetClient::new(&env, asset).mint(holder, &10_000);
+        }
+        let deadline = 100;
+        AmmClient::new(&env, &amm_id).deposit(&lp, &10_000, &10_000, &1, &deadline);
+        let route = vec![
+            &env,
+            Route {
+                protocol_id: 0,
+                path: vec![&env, a.clone(), b.clone()],
+                parts: 1,
+                bytes: None,
+            },
+        ];
+        let ttl = || env.as_contract(&forwarder_id, || env.storage().instance().get_ttl());
+
+        // A swap close to expiry renews the instance.
+        env.ledger()
+            .with_mut(|ledger| ledger.sequence_number += 100);
+        assert!(ttl() < TTL_THRESHOLD);
+        forwarder.swap_exact_tokens_for_tokens(&a, &b, &100, &1, &route, &wallet, &deadline);
+        assert_eq!(ttl(), TTL_EXTEND_TO);
+
+        // The exact-output entry point renews it too.
+        env.ledger()
+            .with_mut(|ledger| ledger.sequence_number += TTL_EXTEND_TO - TTL_THRESHOLD + 1);
+        assert!(ttl() < TTL_THRESHOLD);
+        forwarder.swap_tokens_for_exact_tokens(&a, &b, &10, &100, &route, &wallet, &deadline);
+        assert_eq!(ttl(), TTL_EXTEND_TO);
     }
 
     #[test]
