@@ -1,7 +1,8 @@
 #![no_std]
 
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, token, vec, Address, Env, Vec,
+    contract, contracterror, contractimpl, contracttype, symbol_short, token, vec, Address, Env,
+    Vec,
 };
 
 mod math;
@@ -130,6 +131,10 @@ impl Amm {
         transfer(&env, &token_a, &owner, &address, a)?;
         transfer(&env, &token_b, &owner, &address, b)?;
         save(&env, &pool, &owner, next);
+        env.events().publish(
+            (symbol_short!("deposit"), owner),
+            (a, b, minted, pool.a, pool.b),
+        );
         Ok((a, b, minted))
     }
 
@@ -163,6 +168,10 @@ impl Amm {
         transfer(&env, &token_a, &address, &owner, a)?;
         transfer(&env, &token_b, &address, &owner, b)?;
         save(&env, &pool, &owner, owned - burn);
+        env.events().publish(
+            (symbol_short!("withdraw"), owner),
+            (a, b, burn, pool.a, pool.b),
+        );
         Ok((a, b))
     }
 
@@ -343,13 +352,99 @@ fn trade(
     transfer(&env, &token_in, &owner, &address, input)?;
     transfer(&env, &token_out, &address, &owner, output)?;
     env.storage().instance().set(&Key::Pool, &pool);
+    env.events().publish(
+        (symbol_short!("swap"), owner),
+        (token_in, input, output, pool.a, pool.b),
+    );
     Ok(vec![&env, input, output])
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use soroban_sdk::testutils::Address as _;
+    use soroban_sdk::{
+        testutils::{Address as _, Events as _},
+        IntoVal, Val,
+    };
+
+    /// Events published by the pool itself during the last call, without the token transfers.
+    fn pool_events(env: &Env, pool: &Address) -> Vec<(Address, Vec<Val>, Val)> {
+        let mut own = Vec::new(env);
+        for event in env.events().all() {
+            if &event.0 == pool {
+                own.push_back(event);
+            }
+        }
+        own
+    }
+
+    #[test]
+    fn deposits_swaps_and_withdrawals_publish_one_event_each_and_failures_none() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let issuer = Address::generate(&env);
+        let lp = Address::generate(&env);
+        let a = env
+            .register_stellar_asset_contract_v2(issuer.clone())
+            .address();
+        let b = env.register_stellar_asset_contract_v2(issuer).address();
+        let pool = env.register(Amm, (&a, &b));
+        let amm = AmmClient::new(&env, &pool);
+        for asset in [&a, &b] {
+            token::StellarAssetClient::new(&env, asset).mint(&lp, &100_000);
+        }
+        let expect = |name, data: Val| {
+            vec![
+                &env,
+                (pool.clone(), (name, lp.clone()).into_val(&env), data),
+            ]
+        };
+
+        amm.deposit(&lp, &10_000, &20_000, &1, &100);
+        assert_eq!(
+            pool_events(&env, &pool),
+            expect(
+                symbol_short!("deposit"),
+                (
+                    10_000_i128,
+                    20_000_i128,
+                    10_000_i128,
+                    10_000_i128,
+                    20_000_i128
+                )
+                    .into_val(&env)
+            )
+        );
+
+        let path = vec![&env, a.clone(), b.clone()];
+        assert!(amm
+            .try_swap_exact_tokens_for_tokens(&1_000, &20_000, &path, &lp, &100)
+            .is_err());
+        assert!(pool_events(&env, &pool).is_empty());
+
+        let output = amm
+            .swap_exact_tokens_for_tokens(&1_000, &1, &path, &lp, &100)
+            .last()
+            .unwrap();
+        let swapped = pool_events(&env, &pool);
+        let (reserve_a, reserve_b) = (11_000_i128, 20_000 - output);
+        assert_eq!(
+            swapped,
+            expect(
+                symbol_short!("swap"),
+                (a.clone(), 1_000_i128, output, reserve_a, reserve_b).into_val(&env)
+            )
+        );
+
+        let (out_a, out_b) = amm.withdraw(&lp, &10_000, &1, &1, &100);
+        assert_eq!(
+            pool_events(&env, &pool),
+            expect(
+                symbol_short!("withdraw"),
+                (out_a, out_b, 10_000_i128, 0_i128, 0_i128).into_val(&env)
+            )
+        );
+    }
 
     #[test]
     fn reverse_exact_output_uses_the_smallest_input_and_rejects_stale_limits() {
